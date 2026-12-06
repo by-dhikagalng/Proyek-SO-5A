@@ -1,0 +1,83 @@
+Windows PowerShell 5.1
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+PS C:\Users\Nsywa> wsl
+LAPTOP-PJNDNLVD:/mnt/host/c/Users/Nsywa# cd ~/project/Proyek-SO-5A
+-sh: cd: can't cd to /root/project/Proyek-SO-5A: No such file or directory
+docker-desktop:/mnt/host/c/Users/Nsywa# exit
+PS C:\Users\Nsywa> wsl -i -v
+Invalid command line argument: -i
+Please use 'wsl.exe --help' to get a list of supported arguments.
+PS C:\Users\Nsywa> wsl -l -v
+  NAME              STATE           VERSION
+* docker-desktop    Running         2
+  Ubuntu            Running         2
+PS C:\Users\Nsywa> wsl -d Ubuntu
+nsywa@LAPTOP-PJNDNLVD:/mnt/c/Users/Nsywa$ cd ~/project/Proyek-SO-5A
+nsywa@LAPTOP-PJNDNLVD:~/project/Proyek-SO-5A$ git switch main
+Switched to branch 'main'
+Your branch is behind 'origin/main' by 1 commit, and can be fast-forwarded.
+  (use "git pull" to update your local branch)
+nsywa@LAPTOP-PJNDNLVD:~/project/Proyek-SO-5A$ git pull origin main
+remote: Enumerating objects: 143, done.
+remote: Counting objects: 100% (113/113), done.
+remote: Compressing objects: 100% (69/69), done.
+remote: Total 99 (delta 46), reused 71 (delta 29), pack-reused 0 (from 0)
+Unpacking objects: 100% (99/99), 72.90 KiB | 114.00 KiB/s, done.
+From https://github.com/by-dhikagalng/Proyek-SO-5A
+ * branch            main       -> FETCH_HEAD
+   75ec35f..f1e4cb9  main       -> origin/main
+Updating 559ff18..f1e4cb9
+Fast-forward
+ .gitignore                                |  20 ++++++++++-
+ docs/analisis-awal.md                     |  64 +++++++++++++++++++++++++++++++++
+ docs/restore.md                           |  19 ++++++++++
+ evidence/load-test-10mb.txt               |  23 ++++++++++++
+ evidence/load-test-50mb.txt               |  23 ++++++++++++
+ scripts/backup.sh                         |  39 ++++++++++++++++++++
+ scripts/main.sh                           |  79 ++++++++++++++++++++++++++++++++++++++++
+ scripts/restore.sh                        |  91 ++++++++++++++++++++++++++++++++++++++++++++++
+ scripts/validate.sh                       |  21 +++++++++++
+ scripts/verify.sh                         |  50 ++++++++++++++++++++++++++
+ tests/checksum.md                         | 137 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ tests/checksum/backup_dummy.tar.gz        | Bin 0 -> 176 bytes
+ tests/checksum/backup_dummy.tar.gz.sha256 |   1 +
+ tests/checksum/data.txt                   |   1 +
+ tests/validasi.md                         |  55 ++++++++++++++++++++++++++++
+ 15 files changed, 622 insertions(+), 1 deletion(-)
+ create mode 100644 docs/restore.md
+ create mode 100644 evidence/load-test-10mb.txt
+ create mode 100644 evidence/load-test-50mb.txt
+ mode change 100644 => 100755 scripts/backup.sh
+ mode change 100644 => 100755 scripts/main.sh
+ mode change 100644 => 100755 scripts/restore.sh
+ mode change 100644 => 100755 scripts/validate.sh
+ mode change 100644 => 100755 scripts/verify.sh
+ create mode 100644 tests/checksum.md
+ create mode 100644 tests/checksum/backup_dummy.tar.gz
+ create mode 100644 tests/checksum/backup_dummy.tar.gz.sha256
+ create mode 100644 tests/checksum/data.txt
+ create mode 100644 tests/validasi.md
+nsywa@LAPTOP-PJNDNLVD:~/project/Proyek-SO-5A$ git switch -c fitur-docker-readonly
+Switched to a new branch 'fitur-docker-readonly'
+nsywa@LAPTOP-PJNDNLVD:~/project/Proyek-SO-5A$ echo "Data laporan dummy" > output/laporan.txt
+nsywa@LAPTOP-PJNDNLVD:~/project/Proyek-SO-5A$ sha256sum output/laporan.txt
+528f27a3172c13a09650962525bbbb563f30dac28302d59503fe5cc7e78ce32a  output/laporan.txt
+nsywa@LAPTOP-PJNDNLVD:~/project/Proyek-SO-5A$ docker run --rm --mount
+flag needs an argument: --mount
+
+Usage:  docker run [OPTIONS] IMAGE [COMMAND] [ARG...]
+
+Run 'docker run --help' for more information
+nsywa@LAPTOP-PJNDNLVD:~/project/Proyek-SO-5A$ type=bind,src="$(pwd)/output",dst=/data,readonly alpine:3.20
+alpine:3.20: command not found
+nsywa@LAPTOP-PJNDNLVD:~/project/Proyek-SO-5A$ docker run --rm --mount type=bind,src="$(pwd)/output",dst=/data,readonly alpine:3.20 cat /data/laporan.txt
+Data laporan dummy
+nsywa@LAPTOP-PJNDNLVD:~/project/Proyek-SO-5A$ echo $?
+0
+nsywa@LAPTOP-PJNDNLVD:~/project/Proyek-SO-5A$ docker run --rm --mount type=bind,src="$(pwd)/output",dst=/data,readonly alpine:3.20 sh -c 'echo "percobaan tulis" >> /data/laporan.txt'
+sh: can't create /data/laporan.txt: Read-only file system
+nsywa@LAPTOP-PJNDNLVD:~/project/Proyek-SO-5A$ echo $?
+1
+nsywa@LAPTOP-PJNDNLVD:~/project/Proyek-SO-5A$ sha256sum output/laporan.txt
+528f27a3172c13a09650962525bbbb563f30dac28302d59503fe5cc7e78ce32a  output/laporan.txt
