@@ -28,12 +28,24 @@ fi
 TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
 ARCHIVE="$DEST/backup_$TIMESTAMP.tar.gz"
 
-tar -czf "$ARCHIVE" -C "$(dirname "$SOURCE")" "$(basename "$SOURCE")"
+if [[ -e "$ARCHIVE" || -L "$ARCHIVE" || -e "$ARCHIVE.sha256" || -L "$ARCHIVE.sha256" ]]; then
+    echo "Error: nama arsip sudah digunakan"
+    exit 3
+fi
 
-if [ $? -ne 0 ]; then
+if ! tar -czf "$ARCHIVE" -C "$(dirname "$SOURCE")" "$(basename "$SOURCE")"; then
+    rm -f -- "$ARCHIVE"
     echo "Error: proses backup gagal"
     exit 3
 fi
 
+ARCHIVE_NAME="${ARCHIVE##*/}"
+if ! (cd -- "$DEST" && sha256sum -- "$ARCHIVE_NAME" > "$ARCHIVE_NAME.sha256"); then
+    rm -f -- "$ARCHIVE" "$ARCHIVE.sha256"
+    echo "Error: pembuatan checksum gagal"
+    exit 3
+fi
+
 echo "Backup berhasil: $ARCHIVE"
+echo "Checksum: $ARCHIVE.sha256"
 exit 0

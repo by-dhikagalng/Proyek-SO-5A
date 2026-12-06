@@ -1,0 +1,80 @@
+Ubuntu WSL, branch fitur-e2e-evidence, base df2740c
+Working-tree versions of backup.sh and restore.sh, dummy data, clean output.
+Menu input was driven through a pseudo-terminal.
+
+$ ./scripts/main.sh
+
+===== BACKUP & RESTORE SYSTEM =====
+1. Validasi
+2. Backup
+3. Verifikasi
+4. Restore
+5. Keluar
+Pilih menu: 1
+Validasi berhasil: data/dokumen
+2026-12-06 20:34:29 | Script scripts/validate.sh selesai dengan exit status 0
+
+===== BACKUP & RESTORE SYSTEM =====
+1. Validasi
+2. Backup
+3. Verifikasi
+4. Restore
+5. Keluar
+Pilih menu: 2
+Backup berhasil: output/backup_20261206_203429.tar.gz
+Checksum: output/backup_20261206_203429.tar.gz.sha256
+2026-12-06 20:34:29 | Script scripts/backup.sh selesai dengan exit status 0
+
+===== BACKUP & RESTORE SYSTEM =====
+1. Validasi
+2. Backup
+3. Verifikasi
+4. Restore
+5. Keluar
+Pilih menu: 3
+Path arsip: output/backup_20261206_203429.tar.gz
+backup_20261206_203429.tar.gz: OK
+Verifikasi berhasil: Arsip valid dan checksum cocok
+2026-12-06 20:34:29 | Script scripts/verify.sh selesai dengan exit status 0
+
+===== BACKUP & RESTORE SYSTEM =====
+1. Validasi
+2. Backup
+3. Verifikasi
+4. Restore
+5. Keluar
+Pilih menu: 4
+Path arsip: output/backup_20261206_203429.tar.gz
+Memverifikasi integritas arsip...
+backup_20261206_203429.tar.gz: OK
+Verifikasi berhasil: Arsip valid dan checksum cocok
+Restore berhasil!
+Lokasi hasil pemulihan: restore_test
+2026-12-06 20:34:29 | Script scripts/restore.sh selesai dengan exit status 0
+
+===== BACKUP & RESTORE SYSTEM =====
+1. Validasi
+2. Backup
+3. Verifikasi
+4. Restore
+5. Keluar
+Pilih menu: 5
+2026-12-06 20:34:29 | Program dihentikan pengguna
+main.sh exit status: 0
+
+$ cat output/backup_20261206_203429.tar.gz.sha256
+31e6bf2142fcdc83d52edbe89affe638d46ee52e4135020e6960e11ede395c5e  backup_20261206_203429.tar.gz
+
+$ (cd output && sha256sum -c backup_20261206_203429.tar.gz.sha256)
+backup_20261206_203429.tar.gz: OK
+
+$ diff -r data/dokumen restore_test/dokumen
+$ echo $?
+0
+
+$ tail -n 20 logs/activity.log
+2026-12-06 20:34:29 | Script scripts/validate.sh selesai dengan exit status 0
+2026-12-06 20:34:29 | Script scripts/backup.sh selesai dengan exit status 0
+2026-12-06 20:34:29 | Script scripts/verify.sh selesai dengan exit status 0
+2026-12-06 20:34:29 | Script scripts/restore.sh selesai dengan exit status 0
+2026-12-06 20:34:29 | Program dihentikan pengguna
