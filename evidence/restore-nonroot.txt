@@ -1,0 +1,49 @@
+EVIDENCE PENGUJIAN RESTORE NON-ROOT
+Project: Proyek-SO-5A
+Role: Member 4 - Restore & Data Recovery
+
+1. Identitas user
+Command:
+whoami
+id
+
+Output:
+infinix
+uid=1000(infinix) gid=1000(infinix) groups=1000(infinix),4(adm),24(cdrom),27(sudo),30(dip),46(plugdev),100(users),1001(docker)
+
+2. Pengujian restore
+Command:
+./scripts/restore.sh output/backup_20261206_203729.tar.gz restore_test
+
+Output:
+Memverifikasi integritas arsip...
+backup_20261206_203729.tar.gz: OK
+Verifikasi berhasil: Arsip valid dan checksum cocok
+Restore berhasil!
+Lokasi hasil pemulihan: restore_test
+
+Exit status:
+0
+
+3. Verifikasi kesamaan data
+Command:
+diff -r data/dokumen restore_test/dokumen
+
+Exit status:
+0
+
+Keterangan:
+Tidak ada perbedaan antara direktori sumber dan hasil restore.
+
+4. Pemeriksaan hasil pemulihan
+Command:
+ls -la restore_test/dokumen
+
+Output:
+file1.txt
+file2.txt
+file3.txt
+foto/
+
+Keterangan:
+File dan direktori berhasil dipulihkan menggunakan user non-root.
