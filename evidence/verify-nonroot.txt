@@ -1,0 +1,48 @@
+Bukti Pengujian Verify.sh - Non-Root
+
+Identitas Pengujian
+User: maulida
+
+Peran: Anggota 3 - Checksum dan Integritas Data
+
+1. Pengujian Positif (Arsip Valid)
+
+Perintah:
+```bash
+whoami
+./scripts/verify.sh /tmp/test_verify.tar.gz
+echo $?
+```
+
+Hasil:
+```text
+maulida
+test_verify.tar.gz: OK
+Verifikasi berhasil: Arsip valid dan checksum cocok
+0
+```
+
+Keterangan: Pengujian berhasil. File arsip memiliki checksum SHA-256 yang sesuai dan struktur arsip valid. Script mengembalikan exit status 0.
+
+2. Pengujian Negatif (Arsip Dimodifikasi)
+
+Perintah:
+```bash
+echo "Data telah dimodifikasi" >> /tmp/test_verify.tar.gz
+./scripts/verify.sh /tmp/test_verify.tar.gz
+echo $?
+```
+
+Hasil:
+```text
+test_verify.tar.gz: FAILED
+sha256sum: WARNING: 1 computed checksum did NOT match
+Error: Integritas arsip gagal
+4
+```
+
+Keterangan: Pengujian berhasil. Script mendeteksi perubahan pada arsip karena checksum tidak lagi cocok. Script mengembalikan exit status 4.
+
+Kesimpulan
+
+Script verify.sh berhasil melakukan verifikasi integritas arsip menggunakan SHA-256. Pengujian positif menghasilkan exit status 0, sedangkan pengujian negatif menghasilkan exit status 4. Pengujian dilakukan menggunakan akun non-root (maulida).
