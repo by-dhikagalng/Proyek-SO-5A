@@ -1,0 +1,34 @@
+# Bukti Pengujian Proteksi User, Group, & Permission (Non-Root)
+
+## 1. Identitas User dan Group Uji
+dikawsl_ubuntu@DESKTOP-SQKLH0L:/mnt/c/Users/ACER/Proyek-SO-5A$ id dikawsl_ubuntu
+uid=1000(dikawsl_ubuntu) gid=1000(dikawsl_ubuntu) groups=1000(dikawsl_ubuntu),4(adm),24(cdrom),27(sudo),30(dip),46(plugdev),100(users),1001(docker),1002(backupgrp)
+
+dikawsl_ubuntu@DESKTOP-SQKLH0L:/mnt/c/Users/ACER/Proyek-SO-5A$ id user_uji
+uid=1001(user_uji) gid=1003(user_uji) groups=1003(user_uji)
+
+## 2. Konfigurasi Ownership & Permission Direktori Uji
+dikawsl_ubuntu@DESKTOP-SQKLH0L:/mnt/c/Users/ACER/Proyek-SO-5A$ ls -ld /tmp/uji_backup_so /tmp/uji_backup_so/output /tmp/uji_backup_so/logs
+drwxr-xr-x 4 dikawsl_ubuntu backupgrp 80 Dec  6 20:29 /tmp/uji_backup_so
+drwxr-x--- 2 dikawsl_ubuntu backupgrp 60 Dec  6 20:32 /tmp/uji_backup_so/logs
+drwxr-x--- 2 dikawsl_ubuntu backupgrp 40 Dec  6 20:29 /tmp/uji_backup_so/output
+
+dikawsl_ubuntu@DESKTOP-SQKLH0L:/mnt/c/Users/ACER/Proyek-SO-5A$ ls -l /tmp/uji_backup_so/logs/activity.log
+-rw-r----- 1 dikawsl_ubuntu backupgrp 0 Dec  6 20:32 /tmp/uji_backup_so/logs/activity.log
+
+## 3. Pengujian Positif (User Non-Root Berwenang: dikawsl_ubuntu)
+dikawsl_ubuntu@DESKTOP-SQKLH0L:/mnt/c/Users/ACER/Proyek-SO-5A$ ./scripts/backup.sh data/dokumen /tmp/uji_backup_so/output; echo "Exit: $?"
+Backup berhasil: /tmp/uji_backup_so/output/backup_20261206_203632.tar.gz
+Exit: 0
+
+dikawsl_ubuntu@DESKTOP-SQKLH0L:/mnt/c/Users/ACER/Proyek-SO-5A$ echo "Backup oleh dikawsl_ubuntu berhasil" >> /tmp/uji_backup_so/logs/activity.log; echo "Exit: $?"
+Exit: 0
+
+## 4. Pengujian Negatif (User Non-Root Tidak Berwenang: user_uji)
+dikawsl_ubuntu@DESKTOP-SQKLH0L:/mnt/c/Users/ACER/Proyek-SO-5A$ sudo -u user_uji touch /tmp/uji_backup_so/output/ilegal.txt; echo "Exit: $?"
+touch: setting times of '/tmp/uji_backup_so/output/ilegal.txt': Permission denied
+Exit: 1
+
+dikawsl_ubuntu@DESKTOP-SQKLH0L:/mnt/c/Users/ACER/Proyek-SO-5A$ sudo -u user_uji cat /tmp/uji_backup_so/logs/activity.log; echo "Exit: $?"
+cat: /tmp/uji_backup_so/logs/activity.log: Permission denied
+Exit: 1
