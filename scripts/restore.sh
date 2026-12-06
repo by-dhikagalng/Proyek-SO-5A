@@ -1,4 +1,3 @@
-```bash
 #!/bin/bash
 
 set -o pipefail
@@ -88,4 +87,3 @@ else
     echo "Error: Proses restore gagal"
     exit 1
 fi
-```
